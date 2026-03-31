@@ -20,7 +20,6 @@ public class IngredientRepository {
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-
             List<Ingredient> list = new ArrayList<>();
             while (rs.next()) {
                 list.add(new Ingredient(rs.getInt("id"), rs.getString("name"),
@@ -44,7 +43,7 @@ public class IngredientRepository {
     }
 
     public double getStockValueAt(int ingredientId, Instant at) throws SQLException {
-        String sql = "SELECT type, quantity FROM stock_movement WHERE ingredient_id=? AND movement_datetime<=?";
+        String sql = "SELECT type, quantity FROM stock_movement WHERE id_ingredient=? AND movement_date<=?";
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, ingredientId);

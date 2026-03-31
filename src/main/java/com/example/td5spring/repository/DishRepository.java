@@ -20,7 +20,6 @@ public class DishRepository {
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
-
             List<Dish> list = new ArrayList<>();
             while (rs.next()) {
                 int id = rs.getInt("id");
@@ -47,9 +46,9 @@ public class DishRepository {
     private List<Ingredient> findIngredientsForDish(int dishId) throws SQLException {
         String sql = """
             SELECT i.id, i.name, i.category, i.price
-            FROM dish_ingredient di
-            JOIN ingredient i ON i.id = di.ingredient_id
-            WHERE di.dish_id=?
+            FROM dishingredient di
+            JOIN ingredient i ON i.id = di.id_ingredient
+            WHERE di.id_dish=?
         """;
         try (Connection conn = ds.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -68,12 +67,11 @@ public class DishRepository {
     public void updateIngredients(int dishId, List<Integer> ingredientIds) throws SQLException {
         try (Connection conn = ds.getConnection()) {
             conn.setAutoCommit(false);
-            try (PreparedStatement del = conn.prepareStatement("DELETE FROM dish_ingredient WHERE dish_id=?")) {
+            try (PreparedStatement del = conn.prepareStatement("DELETE FROM dishingredient WHERE id_dish=?")) {
                 del.setInt(1, dishId);
                 del.executeUpdate();
             }
-
-            String insertSQL = "INSERT INTO dish_ingredient(dish_id, ingredient_id, quantity, unit) VALUES(?, ?, 1, 'PCS')";
+            String insertSQL = "INSERT INTO dishingredient(id_dish, id_ingredient, quantity_required, unit) VALUES(?, ?, 1, 'PCS')";
             try (PreparedStatement ins = conn.prepareStatement(insertSQL)) {
                 for (Integer ingId : ingredientIds) {
                     ins.setInt(1, dishId);
